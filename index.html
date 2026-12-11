@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FitFuel — Calorie Calculator and Food Counter</title>
+<meta name="claude:search" content="FitFuel is a calorie calculator and daily food counter with an Indian food list and an AI diet coach chatbot. Enter your body details to get a daily calorie and macro target, log meals, and chat with the AI coach for diet plans, meal ideas and calorie questions. Dark and light themes.">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07090d;--card:rgba(255,255,255,.05);--line:rgba(255,255,255,.1);--tx:#f2f6fb;--mut:#8d9bb0;--a:#ff8a3d;--b:#ffd23d;--in:#0b0f16;--ink:#1a0d00}
+[data-theme=light]{--bg:#fff7f0;--card:rgba(255,255,255,.85);--line:rgba(0,0,0,.1);--tx:#1d1a17;--mut:#6b625a;--a:#e8590c;--b:#f59f00;--in:#fff;--ink:#fff}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--tx);font-family:"DM Sans",system-ui,sans-serif;line-height:1.5}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(600px 400px at 10% 0,rgba(255,138,61,.2),transparent),radial-gradient(600px 500px at 95% 15%,rgba(255,210,61,.12),transparent)}
+.wrap{max-width:1100px;margin:auto;padding:0 18px}
+h1,h2,h3,.brand,.big{font-family:Manrope,sans-serif}
+.nav{display:flex;justify-content:space-between;align-items:center;height:66px}
+.brand{font-weight:800;font-size:21px}.brand b{color:var(--a)}
+.pill{border:1px solid var(--line);background:var(--card);color:var(--tx);padding:9px 16px;border-radius:99px;cursor:pointer;font-size:13px}
+.hero{text-align:center;padding:34px 0 10px}
+.hero h1{font-size:clamp(32px,6vw,58px);line-height:1.08;letter-spacing:-.03em}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);max-width:520px;margin:14px auto 0}
+.tabs{display:flex;gap:8px;justify-content:center;margin:26px 0}
+.tab{padding:12px 22px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--tx);cursor:pointer;font-weight:700}
+.tab.on{background:linear-gradient(90deg,var(--a),var(--b));color:var(--ink);border-color:transparent}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:start}
+@media(max-width:850px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:24px;backdrop-filter:blur(12px)}
+.card h3{font-size:18px;margin-bottom:4px}.sub{color:var(--mut);font-size:13px}
+label{display:block;font-size:12px;color:var(--mut);margin:13px 0 6px}
+input,select{width:100%;background:var(--in);border:1px solid var(--line);color:var(--tx);padding:12px;border-radius:12px;font-size:15px;font-family:inherit}
+input:focus,select:focus{outline:0;border-color:var(--a)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.btn{margin-top:16px;width:100%;padding:13px;border:0;border-radius:14px;background:linear-gradient(90deg,var(--a),var(--b));color:var(--ink);font-weight:800;font-size:15px;cursor:pointer}
+.big{font-size:clamp(40px,7vw,60px);font-weight:800;color:var(--a);line-height:1}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
+.chip{background:var(--in);border:1px solid var(--line);border-radius:14px;padding:12px;font-size:12px;color:var(--mut)}
+.chip b{display:block;font-size:18px;color:var(--tx);font-family:Manrope}
+.opt{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.opt.me{color:var(--a);font-weight:700}
+.note{font-size:12px;color:var(--mut);margin-top:12px}
+.warn{background:rgba(255,80,80,.12);border:1px solid rgba(255,80,80,.4);border-radius:12px;padding:10px 12px;font-size:13px;margin-top:12px}
+.ring{position:relative;width:170px;height:170px;margin:6px auto}
+.ring svg{transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring b{font-family:Manrope;font-size:30px}.ring span{font-size:12px;color:var(--mut)}
+.mac{margin:10px 0;font-size:13px}.mac i{display:block;height:7px;border-radius:9px;background:var(--line);margin-top:4px;overflow:hidden}.mac i u{display:block;height:100%;background:var(--a);border-radius:9px}
+.food{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px;gap:8px}
+.food small{display:block;color:var(--mut);font-size:12px}
+.food button{background:var(--a);color:var(--ink);border:0;border-radius:10px;padding:7px 14px;font-weight:700;cursor:pointer}
+.food button.x{background:none;color:#ff7b7b;padding:4px 8px}
+.list{max-height:420px;overflow:auto}
+.empty{color:var(--mut);text-align:center;padding:26px 0;font-size:14px}
+footer{padding:40px 0;text-align:center;color:var(--mut);font-size:12px}
+.hide{display:none}
+.stp{display:flex;align-items:center;gap:6px;flex-shrink:0}.stp button{padding:3px 11px!important;font-size:17px;line-height:1.2;border-radius:99px!important}.stp b{min-width:24px;text-align:center;font-family:Manrope,sans-serif}
+.tot{margin-top:12px;padding:12px 14px;border-radius:14px;background:var(--in);border:1px solid var(--a);font-size:13px;color:var(--mut)}.tot b{color:var(--tx);font-family:Manrope,sans-serif;font-size:20px}.tot span{display:inline-block;margin-right:12px}
+
+#aiBtn{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:50;border:0;border-radius:99px;padding:14px 20px;font-weight:800;font-size:15px;cursor:pointer;background:linear-gradient(90deg,var(--a),var(--b));color:var(--ink);box-shadow:0 8px 28px rgba(0,0,0,.35);font-family:inherit}
+#aiBox{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:60;width:390px;max-width:calc(100vw - 24px);height:min(620px,calc(100vh - 36px));display:none;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 60px rgba(0,0,0,.45);overflow:hidden}
+#aiBox.open{display:flex}
+.ai-h{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--card)}
+.ai-h b{font-family:Manrope,sans-serif;font-size:16px}.ai-h small{display:block;color:var(--mut);font-size:11px}
+.ai-h button{background:none;border:0;color:var(--tx);font-size:20px;cursor:pointer;padding:4px 8px}
+#aiMsgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:88%;padding:10px 13px;border-radius:16px;font-size:14px;line-height:1.5;word-wrap:break-word}
+.m.u{align-self:flex-end;background:linear-gradient(90deg,var(--a),var(--b));color:var(--ink);border-bottom-right-radius:4px}
+.m.a{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.m.a ul{margin:6px 0 6px 18px}.m.a b{color:var(--a)}
+.ai-q{display:flex;gap:6px;flex-wrap:wrap;padding:0 14px 8px}
+.ai-q button{border:1px solid var(--line);background:var(--card);color:var(--tx);border-radius:99px;padding:6px 11px;font-size:12px;cursor:pointer;font-family:inherit}
+.ai-f{display:flex;gap:8px;padding:10px 12px;border-top:1px solid var(--line)}
+.ai-f input{flex:1}.ai-f button{border:0;border-radius:12px;padding:0 16px;font-weight:800;background:linear-gradient(90deg,var(--a),var(--b));color:var(--ink);cursor:pointer}
+.ai-f button:disabled{opacity:.5}
+@media(max-width:520px){#aiBox{right:0;bottom:0;width:100vw;max-width:100vw;height:100%;border-radius:0}}
+</style>
+</head>
+<body><div class="wrap">
+<div class="nav"><div class="brand">Fit<b>Fuel</b></div><button class="pill" onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme=='dark'?'light':'dark'">◐ Theme</button></div>
+<div class="hero"><h1>Eat the <em>right</em> calories for your goal.</h1><p>Find out how many calories you need to lose, keep or gain weight. Then count your food each day.</p></div>
+<div class="tabs"><button class="tab on" id="t1" onclick="tab(1)">1. My calories</button><button class="tab" id="t2" onclick="tab(2)">2. Food counter</button></div>
+
+<div id="p1" class="grid">
+ <div class="card"><h3>About you</h3><div class="sub">Fill this once. It is saved in your browser.</div>
+ <div class="row"><div><label>Gender</label><select id="sex"><option value="m">Male</option><option value="f">Female</option></select></div><div><label>Age (years)</label><input id="age" type="number" value="22"></div></div>
+ <div class="row"><div><label>Height (cm)</label><input id="ht" type="number" value="170"></div><div><label>Weight now (kg)</label><input id="wt" type="number" step="0.1" value="65"></div></div>
+ <label>How active are you?</label><select id="act"><option value="1.2">Sit most of the day (little exercise)</option><option value="1.375" selected>Light (exercise 1–3 days a week)</option><option value="1.55">Medium (exercise 3–5 days a week)</option><option value="1.725">Very active (exercise 6–7 days a week)</option><option value="1.9">Hard work or sport twice a day</option></select>
+ <label>Your goal</label><select id="goal"><option value="-550">Lose weight (about 0.5 kg a week)</option><option value="-275">Lose weight slowly (about 0.25 kg a week)</option><option value="0" selected>Keep my weight</option><option value="275">Gain weight slowly (about 0.25 kg a week)</option><option value="550">Gain weight (about 0.5 kg a week)</option></select>
+ <label>Goal weight (kg) — optional</label><input id="gw" type="number" step="0.1" placeholder="Example: 60">
+ <button class="btn" onclick="calc()">Calculate my calories</button></div>
+ <div class="card" id="out"><div class="empty">Press <b>Calculate my calories</b> to see your answer.</div></div>
+</div>
+
+<div id="p2" class="grid hide">
+ <div class="card"><h3>Today</h3><div class="sub" id="dt"></div>
+  <div class="ring"><svg width="170" height="170" viewBox="0 0 42 42"><circle r="16" cx="21" cy="21" fill="none" stroke="var(--line)" stroke-width="4"/><circle id="arc" r="16" cx="21" cy="21" fill="none" stroke="var(--a)" stroke-width="4" stroke-linecap="round" stroke-dasharray="0 100.5"/></svg><div><b id="eaten">0</b><span id="left">of 2000 kcal</span></div></div>
+  <div id="macs"></div>
+  <h3 style="margin-top:18px;font-size:15px">What I ate</h3><div id="log"></div><div id="tot"></div>
+  <button class="btn" style="background:none;border:1px solid var(--line);color:var(--tx)" onclick="clearDay()">Clear today</button></div>
+ <div class="card"><h3>Add food</h3><div class="sub">Search a food and press Add.</div>
+  <div class="row"><div><label>Search</label><input id="q" placeholder="roti, misal, Maharashtrian, paneer..." oninput="show()"></div><div><label>How many servings?</label><input id="qty" type="number" value="1" step="0.5" min="0.25"></div></div>
+  <div class="list" id="foods" style="margin-top:8px"></div>
+  <h3 style="margin-top:18px;font-size:15px">Food not in list? Add your own</h3>
+  <div class="row"><div><label>Name</label><input id="cn"></div><div><label>Calories</label><input id="ck" type="number"></div></div>
+  <div class="row"><div><label>Protein (g)</label><input id="cp" type="number"></div><div><label>Carbs (g)</label><input id="cc" type="number"></div></div>
+  <label>Fat (g)</label><input id="cf" type="number"><button class="btn" onclick="custom()">Add my food</button></div>
+</div>
+<footer>FitFuel gives a general guide and is not medical advice. Food values are averages and change with recipe and oil. If you have a health problem, please ask your doctor or dietitian.</footer>
+</div>
+<script>
+// name, serving, kcal, protein, carbs, fat
+const F=[
+["Roti / chapati (no ghee)","1 medium",120,3.5,20,3],["Paratha (plain)","1 piece",260,5,36,10],["Aloo paratha","1 piece",300,6,42,12],["White rice, cooked","1 cup (150 g)",195,4,43,0.4],["Veg pulao","1 cup",220,4,37,6],["Khichdi","1 bowl (200 g)",190,7,32,4],["Chicken biryani","1 plate (250 g)",420,20,52,14],
+["Dal (tadka)","1 bowl (150 g)",150,9,22,3],["Rajma curry","1 bowl (150 g)",190,9,26,5],["Chole (chickpea curry)","1 bowl (150 g)",210,10,28,6],["Sprouts, moong raw","100 g",30,3,6,0.2],["Soya chunks, dry","30 g",104,15.6,9.9,0.1],
+["Paneer","100 g",265,18,1.2,20],["Tofu","100 g",76,8,1.9,4.8],["Egg, boiled","1 large",78,6.3,0.6,5.3],["Omelette (2 eggs, oil)","1 plate",190,13,1.5,15],["Chicken breast, cooked","100 g",165,31,0,3.6],["Chicken curry","1 bowl (150 g)",240,20,6,15],["Tandoori chicken","2 pieces (150 g)",270,30,4,14],["Fish curry","1 bowl (150 g)",180,18,4,10],
+["Idli","1 piece",60,2,12,0.4],["Plain dosa","1 piece",135,3,25,2],["Masala dosa","1 piece",250,5,38,9],["Poha","1 plate (150 g)",250,5,40,8],["Upma","1 plate (150 g)",230,5,33,8],["Dhokla","2 pieces",115,4,18,3],["Oats (dry)","40 g",155,5.4,26.5,2.8],["Bread, white","1 slice",66,2,12.5,0.8],["Bread, brown","1 slice",70,3,12,1],
+["Milk, full cream","1 glass (250 ml)",160,8,12,9],["Curd / dahi","1 bowl (100 g)",80,4,5,4.5],["Buttermilk (chaas)","1 glass (200 ml)",40,2,3,1.5],["Sweet lassi","1 glass (200 ml)",180,5,28,5],["Tea with milk and sugar","1 cup",70,2,10,2.5],["Coconut water","1 glass (200 ml)",40,0.8,9,0.2],["Whey protein","1 scoop (30 g)",120,24,3,1.5],
+["Banana","1 medium",105,1.3,27,0.4],["Apple","1 medium",95,0.5,25,0.3],["Mango","1 cup (165 g)",100,1.4,25,0.6],["Orange","1 medium",62,1.2,15,0.2],["Papaya","1 cup (150 g)",60,0.9,15,0.2],["Potato, boiled","100 g",87,1.9,20,0.1],["Sweet potato, boiled","100 g",86,1.6,20,0.1],
+["Peanuts","30 g",170,7.7,4.8,14.7],["Almonds","10 pieces",70,2.5,2.6,6],["Peanut butter","1 tablespoon",95,4,3,8],["Ghee","1 teaspoon",45,0,0,5],["Cooking oil","1 teaspoon",45,0,0,5],["Sugar","1 teaspoon",16,0,4,0],
+["Samosa","1 piece (80 g)",220,4,24,12],["Vada pav","1 piece",290,6,38,12],["Maggi noodles","1 packet (70 g)",310,7,42,13],["Pizza","1 slice",285,12,36,10],["French fries","1 medium (115 g)",365,4,48,17],["Glucose biscuits","4 pieces",140,2,25,3],["Milk chocolate","25 g",135,1.8,14.5,7.5],["Gulab jamun","1 piece",150,2,22,6],["Ice cream","1 scoop (70 g)",140,2.5,16,7],["Cola","1 can (330 ml)",140,0,35,0],
+// ---- MAHARASHTRIAN: breakfast & snacks ----
+["Kanda poha (Maharashtrian)","1 plate (200 g)",300,6,48,9],["Sabudana khichdi (Maharashtrian)","1 plate (150 g)",350,4,55,13],["Sabudana vada (Maharashtrian)","2 pieces",300,3,40,14],["Thalipeeth (Maharashtrian)","1 piece",190,5,26,7],["Misal pav (Maharashtrian)","1 plate with 2 pav",480,15,60,18],["Usal / matki usal (Maharashtrian)","1 bowl (150 g)",180,9,24,5],["Pav, ladi","1 piece",90,3,16,1.5],["Sheera / suji halwa (Maharashtrian)","1 bowl (100 g)",250,3,38,10],["Dhirde (Maharashtrian)","1 piece",110,4,17,3],["Ghavan (Maharashtrian)","1 piece",100,3,18,2],["Kothimbir vadi (Maharashtrian)","2 pieces",130,4,14,6],["Batata vada (Maharashtrian)","1 piece",150,3,20,7],["Kanda bhaji / onion pakora","5 pieces",220,5,22,12],["Sev usal (Maharashtrian)","1 plate",320,11,38,14],["Dabeli (Kutchi / Maharashtrian)","1 piece",280,6,40,10],["Ragda pattice","1 plate",350,11,52,11],["Pav bhaji","1 plate with 2 pav",480,10,65,19],["Bhel puri","1 plate",250,5,42,7],["Pani puri","6 pieces",200,3,32,7],["Sev puri","1 plate (6 pieces)",300,5,36,15],["Bombay veg sandwich","1 sandwich",250,7,34,9],["Misal (rassa / kat only)","1 bowl",150,4,10,10],
+// ---- MAHARASHTRIAN: bhakri, dal, rice ----
+["Jowar bhakri (Maharashtrian)","1 piece",110,3,22,1],["Bajra bhakri (Maharashtrian)","1 piece",125,3.5,23,2],["Nachni / ragi bhakri (Maharashtrian)","1 piece",105,3,22,0.8],["Tandalachi bhakri (rice) (Maharashtrian)","1 piece",120,2.5,25,1],["Varan (plain toor dal) (Maharashtrian)","1 bowl (150 g)",130,7,20,2.5],["Varan bhaat with ghee (Maharashtrian)","1 plate (rice+dal+ghee)",380,11,62,8],["Amti dal (Maharashtrian)","1 bowl (150 g)",140,7,20,4],["Katachi amti (Maharashtrian)","1 bowl (150 g)",150,6,18,6],["Masale bhat (Maharashtrian)","1 plate (200 g)",320,6,52,9],["Vangi bhat","1 plate (200 g)",310,6,50,9],["Mugachi usal / sprouts usal","1 bowl (150 g)",160,9,22,4],["Kolhapuri pandhra rassa (white gravy)","1 bowl (150 ml)",180,6,4,15],
+// ---- MAHARASHTRIAN: sabzi ----
+["Pithla (Maharashtrian)","1 bowl (150 g)",150,6,18,6],["Zunka (Maharashtrian)","1 bowl (150 g)",140,5,15,7],["Zunka bhakar (Maharashtrian)","1 plate (zunka + 2 bhakri)",360,11,52,10],["Bharli vangi (stuffed brinjal) (Maharashtrian)","1 bowl (150 g)",170,3,12,12],["Patal bhaji (Maharashtrian)","1 bowl (150 g)",120,4,14,5],["Batatyachi bhaji (Maharashtrian)","1 bowl (150 g)",160,3,24,6],["Bhendi chi bhaji (Maharashtrian)","1 bowl (120 g)",110,3,10,7],["Kobi chi bhaji (cabbage) (Maharashtrian)","1 bowl (120 g)",90,3,10,4],["Shevgyachya shenga (drumstick)","1 bowl (120 g)",100,3,12,5],["Methi bhaji (Maharashtrian)","1 bowl (100 g)",90,4,8,5],["Mix veg usal / kala vatana","1 bowl (150 g)",190,9,28,5],["Pavta usal (Maharashtrian)","1 bowl (150 g)",180,9,25,5],
+// ---- MAHARASHTRIAN: non-veg & Malvani/Kolhapuri ----
+["Kolhapuri chicken curry","1 bowl (200 g)",320,25,8,21],["Tambda rassa (red gravy)","1 bowl (150 ml)",220,6,6,19],["Mutton curry (Maharashtrian)","1 bowl (200 g)",340,26,7,23],["Kolhapuri sukka mutton","1 plate (150 g)",350,28,6,24],["Chicken sukka (Malvani)","1 plate (150 g)",290,27,6,17],["Malvani fish curry","1 bowl (200 g)",210,20,6,12],["Surmai (kingfish) fry","1 piece (100 g)",220,22,7,11],["Bombil (Bombay duck) fry","3 pieces",200,14,10,11],["Pomfret fry","1 piece (120 g)",230,22,6,13],["Prawn curry (Malvani)","1 bowl (150 g)",190,18,6,10],["Egg curry (Maharashtrian)","2 eggs + gravy",260,14,8,19],["Kheema pav","1 plate (kheema + 2 pav)",520,28,52,22],["Solkadhi (kokum + coconut)","1 glass (200 ml)",80,1,6,6],["Kokum sharbat","1 glass (200 ml)",90,0,22,0.3],["Aamras (mango pulp)","1 bowl (100 g)",90,0.8,22,0.3],
+// ---- MAHARASHTRIAN: sweets & festival ----
+["Puran poli (Maharashtrian)","1 piece",250,5,45,6],["Ukadiche modak (steamed)","1 piece",100,2,18,3],["Fried modak","1 piece",150,2,20,7],["Shrikhand","1 small bowl (100 g)",180,5,30,5],["Amrakhand","1 small bowl (100 g)",190,5,32,5],["Basundi","1 bowl (100 g)",220,6,28,9],["Karanji","1 piece",150,2,20,7],["Anarsa","1 piece",120,1.5,17,5],["Shankarpali","5 pieces",140,2,18,7],["Chakli","2 pieces",130,2,15,7],["Chivda (Maharashtrian)","1 bowl (30 g)",150,3,20,7],["Besan ladoo","1 piece",190,4,20,10],["Rava ladoo","1 piece",160,2,22,7],["Til gul ladoo","1 piece",120,2,16,6],["Peanut chikki","1 piece (25 g)",125,3,15,6],["Gulachi poli","1 piece",210,4,32,7],["Tilgul poli","1 piece",200,4,30,7],
+// ---- NORTH INDIAN: roti, bread, rice ----
+["Puri","1 piece",100,2,13,5],["Bhatura","1 piece",250,6,34,10],["Naan (plain)","1 piece",260,8,45,5],["Butter naan","1 piece",320,8,45,12],["Tandoori roti","1 piece",110,3.5,22,1],["Missi roti","1 piece",150,5,22,4],["Thepla (methi)","1 piece",110,3,15,4],["Methi paratha","1 piece",200,5,28,8],["Gobi paratha","1 piece",250,6,34,10],["Paneer paratha","1 piece",300,10,32,15],["Besan chilla","1 piece",130,6,14,5],["Moong dal chilla","1 piece",100,6,13,3],["Jeera rice","1 cup (150 g)",220,4,42,4],["Veg biryani","1 plate (250 g)",350,8,58,10],["Mutton biryani","1 plate (250 g)",480,24,52,18],["Egg biryani","1 plate (250 g)",400,14,55,14],["Fried rice (veg)","1 plate (200 g)",300,6,48,9],["Curd rice","1 bowl (200 g)",250,7,38,7],["Lemon rice","1 plate (200 g)",280,5,46,8],["Tamarind rice (puliyogare)","1 plate (200 g)",320,5,50,10],["Brown rice, cooked","1 cup (150 g)",165,3.5,35,1.3],
+// ---- DAL, KADHI, RAJMA ----
+["Dal fry","1 bowl (150 g)",170,8,22,6],["Dal makhani","1 bowl (150 g)",280,10,24,16],["Moong dal (yellow)","1 bowl (150 g)",130,8,20,2],["Masoor dal","1 bowl (150 g)",140,9,21,2.5],["Chana dal","1 bowl (150 g)",190,10,28,4],["Sambar","1 bowl (150 g)",100,5,15,2.5],["Rasam","1 bowl (150 ml)",50,2,8,1.5],["Kadhi pakora","1 bowl (150 g)",200,7,16,12],["Gujarati kadhi","1 bowl (150 g)",120,4,12,6],["Black chana (kala chana) curry","1 bowl (150 g)",200,10,28,5],
+// ---- SABZI / VEG CURRIES ----
+["Palak paneer","1 bowl (150 g)",250,12,8,19],["Paneer butter masala","1 bowl (150 g)",320,12,10,26],["Kadai paneer","1 bowl (150 g)",280,13,9,21],["Matar paneer","1 bowl (150 g)",260,12,12,18],["Shahi paneer","1 bowl (150 g)",330,12,12,26],["Aloo gobi","1 bowl (150 g)",150,4,20,6],["Aloo matar","1 bowl (150 g)",170,5,24,6],["Aloo jeera","1 bowl (150 g)",180,3,26,7],["Bhindi masala","1 bowl (120 g)",110,3,10,7],["Baingan bharta","1 bowl (150 g)",140,3,12,9],["Lauki / dudhi sabzi","1 bowl (150 g)",70,2,9,3],["Tinda / tori sabzi","1 bowl (150 g)",80,2,9,4],["Mix veg curry","1 bowl (150 g)",130,4,14,7],["Cabbage sabzi","1 bowl (120 g)",80,2,9,4],["Palak sabzi (spinach)","1 bowl (120 g)",90,4,7,5],["Mushroom masala","1 bowl (150 g)",140,5,9,9],["Soya chunks curry","1 bowl (150 g)",190,16,12,9],["Gobi manchurian (dry)","1 plate (150 g)",280,5,32,15],
+// ---- NON-VEG (North/general) ----
+["Butter chicken","1 bowl (200 g)",380,26,10,26],["Chicken tikka","6 pieces (150 g)",240,30,4,11],["Chicken fry (home style)","2 pieces (150 g)",330,28,8,21],["Egg bhurji","2 eggs",200,13,3,15],["Egg fried (omelette half-fry)","1 egg",95,6,0.5,7],["Mutton rogan josh","1 bowl (200 g)",350,26,6,24],["Fish fry (tawa)","1 piece (100 g)",200,20,6,11],
+// ---- SOUTH INDIAN ----
+["Rava dosa","1 piece",170,4,26,6],["Set dosa","2 pieces",200,5,34,4],["Uttapam","1 piece",190,5,30,5],["Medu vada","1 piece",150,5,16,8],["Dahi vada","2 pieces",250,9,28,11],["Appam","1 piece",120,2,24,1.5],["Pesarattu","1 piece",150,7,20,4],["Coconut chutney","2 tbsp",40,0.5,2,3.5],["Bisi bele bath","1 plate (250 g)",350,10,55,10],
+// ---- SNACKS / STREET ----
+["Samosa (aloo)","1 piece (80 g)",220,4,24,12],["Kachori","1 piece",200,4,22,11],["Aloo tikki","1 piece",150,3,20,7],["Bread pakora","1 piece",160,4,18,8],["Mirchi bajji","2 pieces",160,3,15,10],["Masala papad","1 piece",110,4,10,6],["Papad roasted","1 piece",35,2.5,5,0.4],["Papad fried","1 piece",70,2.5,5,5],["Khakhra","1 piece",70,2,10,2.5],["Roasted chana","30 g",110,6,18,2],["Makhana roasted","30 g",105,3,22,0.3],["Murmura / puffed rice","1 bowl (30 g)",110,2,24,0.3],["Roasted peanuts, salted","30 g",170,7.7,4.8,14.7],["Veg cutlet","1 piece",150,3,18,7],["Sweet corn, boiled","1 cup (150 g)",130,5,28,1.5],
+// ---- SWEETS ----
+["Jalebi","2 pieces (50 g)",300,2,50,10],["Rasgulla","1 piece",110,3,22,1],["Kheer (rice)","1 bowl (150 g)",250,6,34,10],["Gajar halwa","1 bowl (100 g)",280,4,32,15],["Rasmalai","1 piece",180,6,20,8],["Kaju katli","1 piece",55,1.5,6,3],["Motichoor ladoo","1 piece",180,2,26,8],["Barfi (milk)","1 piece",120,3,16,5],["Peda","1 piece",90,2,14,3],["Sandesh","1 piece",70,3,10,2],
+// ---- DRINKS ----
+["Masala chai (milk + sugar)","1 cup (150 ml)",85,3,11,3],["Tea, no sugar (with milk)","1 cup",40,2,3,2],["Black tea / green tea","1 cup",2,0,0.5,0],["Coffee with milk and sugar","1 cup",90,3,12,3],["Black coffee","1 cup",5,0.3,0,0],["Salted lassi","1 glass (200 ml)",90,5,7,4],["Nimbu pani (sugar)","1 glass",70,0.2,18,0],["Sugarcane juice","1 glass (250 ml)",180,0,45,0],["Mango shake","1 glass (250 ml)",260,6,40,8],["Badam milk","1 glass (250 ml)",230,8,28,9],["Jaljeera","1 glass",35,0.5,9,0],["Haldi doodh (turmeric milk)","1 glass (250 ml)",150,8,12,8],
+// ---- FRUIT, NUTS ----
+["Guava","1 medium (100 g)",68,2.6,14,1],["Pomegranate","1 cup (150 g)",140,3,32,2],["Watermelon","1 cup (150 g)",45,0.9,11,0.2],["Grapes","1 cup (150 g)",100,1,26,0.2],["Pineapple","1 cup (150 g)",75,0.8,20,0.2],["Chikoo (sapota)","1 medium",80,0.5,19,1],["Custard apple (sitaphal)","1 medium",110,2,28,0.5],["Dates (khajur)","2 pieces",40,0.3,11,0],["Cashew nuts","10 pieces",90,3,5,7.5],["Walnuts","4 halves",90,2,2,9],["Raisins","1 tablespoon",30,0.3,8,0],["Cucumber salad","1 plate (100 g)",20,0.7,4,0.1],["Boiled egg white","1 large",17,3.6,0.2,0],["Raita (plain curd)","1 bowl (100 g)",70,3.5,5,4],["Pickle (achar)","1 teaspoon",20,0.2,1,2]];
+const $=i=>document.getElementById(i),ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const today=new Date().toISOString().slice(0,10);
+let target=ld("ff_target",2000),pro=ld("ff_pro",null);
+let day=ld("ff_day",{d:today,items:[]});if(day.d!=today)day={d:today,items:[]};
+function tab(n){$("p1").classList.toggle("hide",n!=1);$("p2").classList.toggle("hide",n!=2);$("t1").classList.toggle("on",n==1);$("t2").classList.toggle("on",n==2);if(n==2)render()}
+function calc(){
+ const s=$("sex").value,a=+$("age").value,h=+$("ht").value,w=+$("wt").value,ac=+$("act").value,g=+$("goal").value,gw=+$("gw").value;
+ if(!(a>=15&&a<=90&&h>=100&&h<=230&&w>=30&&w<=250)){$("out").innerHTML='<div class="warn">Please check your numbers. Age 15–90, height 100–230 cm, weight 30–250 kg.</div>';return}
+ const bmr=10*w+6.25*h-5*a+(s=="m"?5:-161),tdee=bmr*ac,min=s=="m"?1500:1200;
+ let t=tdee+g,low=false;if(t<min){t=min;low=true}
+ const pg=Math.round(w*(g<0?2:g>0?1.8:1.6)),fg=Math.round(t*.25/9),cg=Math.max(0,Math.round((t-pg*4-fg*9)/4)),bmi=w/Math.pow(h/100,2);
+ const cat=bmi<18.5?"Under weight":bmi<25?"Healthy":bmi<30?"Over weight":"Obese range";
+ let time="";if(gw>0&&g!=0){const need=gw-w,ok=(need<0&&g<0)||(need>0&&g>0);time=ok?`<div class="note">To reach ${gw} kg you need about <b>${Math.ceil(Math.abs(need)/(Math.abs(t-tdee)/1100))} weeks</b> at this plan.</div>`:`<div class="warn">Your goal weight does not match your goal. Choose “lose” to go down, or “gain” to go up.</div>`}
+ else if(gw>0)time=`<div class="note">You chose to keep your weight, so a goal weight is not needed.</div>`;
+ target=Math.round(t);pro={p:pg,c:cg,f:fg};sv("ff_target",target);sv("ff_pro",pro);
+ const R=(n,v,me)=>`<div class="opt ${me?"me":""}"><span>${n}</span><b>${Math.round(v).toLocaleString("en-IN")} kcal</b></div>`;
+ $("out").innerHTML=`<div class="sub">Eat this much every day</div><div class="big">${target.toLocaleString("en-IN")}<span style="font-size:18px"> kcal</span></div>
+ <div class="chips"><div class="chip"><b>${Math.round(bmr)}</b>Body needs at rest (BMR)</div><div class="chip"><b>${Math.round(tdee)}</b>To keep weight</div><div class="chip"><b>${bmi.toFixed(1)}</b>BMI · ${cat}</div></div>
+ ${low?`<div class="warn">This is the lowest safe level, so we set it to ${min} kcal. Going lower is not safe without a doctor.</div>`:""}
+ ${R("Lose weight (0.5 kg / week)",Math.max(min,tdee-550),g==-550)}${R("Lose weight slowly (0.25 kg / week)",Math.max(min,tdee-275),g==-275)}${R("Keep weight",tdee,g==0)}${R("Gain weight slowly (0.25 kg / week)",tdee+275,g==275)}${R("Gain weight (0.5 kg / week)",tdee+550,g==550)}
+ <h3 style="margin-top:18px;font-size:15px">Your daily food split</h3>
+ <div class="chips"><div class="chip"><b>${pg} g</b>Protein</div><div class="chip"><b>${cg} g</b>Carbs</div><div class="chip"><b>${fg} g</b>Fat</div></div>
+ <div class="note">Drink about <b>${(w*0.035).toFixed(1)} litres</b> of water a day.</div>${time}
+ <button class="btn" onclick="tab(2)">Start counting my food →</button>
+ <div class="note">Uses the Mifflin-St Jeor formula, which is a good guide for most adults. Real needs can differ by a few hundred calories. Check your weight every 2 weeks and change the plan if needed.</div>`;
+ sv("ff_p",{s,a,h,w,ac,g,gw})}
+function show(){const q=$("q").value.toLowerCase();const r=F.map((f,i)=>[f,i]).filter(x=>x[0][0].toLowerCase().includes(q)).slice(0,120);
+ $("foods").innerHTML=r.length?r.map(([f,i])=>`<div class="food"><div>${f[0]}<small>${f[1]} · ${f[2]} kcal · P ${f[3]} C ${f[4]} F ${f[5]}</small></div>${ctl(f,i)}</div>`).join(""):'<div class="empty">Not found. Add it below as your own food.</div>'}
+function setQ(j,q){const x=day.items[j],o=x.q||1,b=x.b||[x.k/o,x.p/o,x.c/o,x.f/o];x.b=b;x.q=q;x.k=b[0]*q;x.p=b[1]*q;x.c=b[2]*q;x.f=b[3]*q}
+function chg(j,d){const x=day.items[j];if(!x)return;const q=Math.round(((x.q||1)+d)*100)/100;if(q<=0)day.items.splice(j,1);else setQ(j,q);save()}
+function ctl(f,i){const j=day.items.findIndex(x=>x.n===f[0]);return j<0?`<button onclick="add(${i})">Add</button>`:`<span class="stp"><button onclick="chg(${j},-1)">−</button><b>${day.items[j].q||1}</b><button onclick="chg(${j},1)">+</button></span>`}
+function add(i){const f=F[i],n=+$("qty").value||1,j=day.items.findIndex(x=>x.n===f[0]);if(j>=0){setQ(j,(day.items[j].q||1)+n)}else day.items.push({n:f[0],s:f[1],q:n,b:[f[2],f[3],f[4],f[5]],k:f[2]*n,p:f[3]*n,c:f[4]*n,f:f[5]*n});save()}
+function custom(){const n=$("cn").value.trim(),k=+$("ck").value;if(!n||!(k>=0)||$("ck").value===""){alert("Please write the food name and calories.");return}
+ day.items.push({n,k,p:+$("cp").value||0,c:+$("cc").value||0,f:+$("cf").value||0});["cn","ck","cp","cc","cf"].forEach(x=>$(x).value="");save()}
+function del(i){day.items.splice(i,1);save()}
+function clearDay(){if(confirm("Clear everything you added today?")){day.items=[];save()}}
+function save(){sv("ff_day",day);render();show()}
+function render(){const T=day.items.reduce((a,x)=>({k:a.k+x.k,p:a.p+x.p,c:a.c+x.c,f:a.f+x.f}),{k:0,p:0,c:0,f:0});
+ $("dt").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long"});
+ $("eaten").textContent=Math.round(T.k);const rem=target-T.k;$("left").textContent=rem>=0?`${Math.round(rem)} kcal left of ${target}`:`${Math.round(-rem)} kcal over ${target}`;
+ $("arc").setAttribute("stroke-dasharray",`${Math.min(1,T.k/target)*100.5} 100.5`);$("arc").setAttribute("stroke",rem<0?"#ff5a5a":"var(--a)");
+ const m=pro||{p:Math.round(target*.2/4),c:Math.round(target*.5/4),f:Math.round(target*.3/9)};
+ $("macs").innerHTML=[["Protein",T.p,m.p],["Carbs",T.c,m.c],["Fat",T.f,m.f]].map(([n,v,g])=>`<div class="mac">${n}: <b>${Math.round(v)} g</b> / ${g} g<i><u style="width:${Math.min(100,v/g*100)}%"></u></i></div>`).join("");
+ $("tot").innerHTML=day.items.length?`<div class="tot"><div>Total · ${day.items.length} item${day.items.length>1?"s":""}</div><b>${Math.round(T.k)} kcal</b><div style="margin-top:6px"><span>Protein ${Math.round(T.p)} g</span><span>Carbs ${Math.round(T.c)} g</span><span>Fat ${Math.round(T.f)} g</span></div></div>`:"";
+ $("log").innerHTML=day.items.length?day.items.map((x,i)=>`<div class="food"><div>${x.n}<small>${x.s?x.s+" · ":""}${Math.round(x.k)} kcal · P ${Math.round(x.p)} C ${Math.round(x.c)} F ${Math.round(x.f)}</small></div><span class="stp"><button onclick="chg(${i},-1)">−</button><b>${x.q||1}</b><button onclick="chg(${i},1)">+</button></span><button class="x" onclick="del(${i})">✕</button></div>`).join(""):'<div class="empty">Nothing added yet.</div>'}
+const p=ld("ff_p",null);if(p){$("sex").value=p.s;$("age").value=p.a;$("ht").value=p.h;$("wt").value=p.w;$("act").value=p.ac;$("goal").value=p.g;if(p.gw)$("gw").value=p.gw}
+show();render();
+</script>
+
+<button id="aiBtn" onclick="aiOpen(true)">✨ Ask AI Coach</button>
+<div id="aiBox" role="dialog" aria-label="AI diet coach">
+ <div class="ai-h"><div><b>FitFuel AI Coach</b><small>Diet plans · calories · food help</small></div><button onclick="aiOpen(false)" aria-label="Close">✕</button></div>
+ <div id="aiMsgs"></div>
+ <div class="ai-q" id="aiQ"></div>
+ <div class="ai-f"><input id="aiIn" placeholder="Ask about diet, calories, food..." onkeydown="if(event.key==='Enter')aiSend()"><button id="aiGo" onclick="aiSend()">Send</button></div>
+</div>
+<script>
+const AI_SYS=`You are FitFuel AI Coach, a friendly nutrition assistant inside a calorie counter app. The user is likely in India, so prefer Indian foods (roti, dal, rice, paneer, eggs, idli, poha, chicken, sprouts, curd) and ask whether they are vegetarian when making a plan, unless they already said.
+Rules: Use simple English and short answers. Always use the user's own calorie target and macros below when making plans, and show approximate kcal for each meal so the plan adds up close to the target. Make plans as a clear list. Be honest that food values are approximate. Never suggest less than 1200 kcal (women) or 1500 kcal (men) a day, no crash diets, no extreme fasting. For medical problems (diabetes, thyroid, PCOS, pregnancy, kidney, eating disorder, medicines) give general info only and tell them to see a doctor or dietitian. If asked something not related to food, fitness or health, politely bring it back to diet. If the user says they ate something and wants it added, call the log_food tool with your best estimate.
+App help: tab 1 "My calories" calculates the daily target from age, height, weight, activity and goal. Tab 2 "Food counter" logs foods; search the list and press Add, or add your own food.`;
+let aiHist=[],aiBusy=false;
+const aiQs=["Make a 1-day diet plan for me","Make a 7-day veg diet plan","What should I eat for dinner?","High protein snacks","How do I lose belly fat?","How to use this app?"];
+function aiEsc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")}
+function aiFmt(t){let h=aiEsc(t).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>");const L=h.split("\n");let o="",ul=false;for(const l of L){const m=l.match(/^\s*[-*•]\s+(.*)/);if(m){if(!ul){o+="<ul>";ul=true}o+="<li>"+m[1]+"</li>"}else{if(ul){o+="</ul>";ul=false}o+=(l.trim()?l+"<br>":"")}}return o+(ul?"</ul>":"")}
+function aiAdd(role,text){const d=document.createElement("div");d.className="m "+(role=="u"?"u":"a");if(role=="u")d.textContent=text;else d.innerHTML=aiFmt(text);$("aiMsgs").appendChild(d);$("aiMsgs").scrollTop=1e9;return d}
+function aiOpen(v){$("aiBox").classList.toggle("open",v);$("aiBtn").style.display=v?"none":"";if(v&&!$("aiMsgs").children.length){aiAdd("a","Hi! I am your AI diet coach. 👋 Ask me for a diet plan, meal ideas, calorie doubts, or tell me what you ate and I will add it to your counter.");$("aiQ").innerHTML=aiQs.map(q=>`<button onclick="aiSend(this.textContent)">${q}</button>`).join("")}if(v)setTimeout(()=>$("aiIn").focus(),50)}
+function aiCtx(){const p=ld("ff_p",null),T=day.items.reduce((a,x)=>({k:a.k+x.k,p:a.p+x.p,c:a.c+x.c,f:a.f+x.f}),{k:0,p:0,c:0,f:0});
+ const m=pro||{p:Math.round(target*.2/4),c:Math.round(target*.5/4),f:Math.round(target*.3/9)};
+ const gl={"-550":"lose weight (0.5 kg/week)","-275":"lose weight slowly","0":"keep weight","275":"gain weight slowly","550":"gain weight (0.5 kg/week)"};
+ let c="USER DATA (from the app, may be default if they have not calculated yet):\n";
+ c+=p?`Sex: ${p.s=="m"?"male":"female"}, age ${p.a}, height ${p.h} cm, weight ${p.w} kg, goal: ${gl[p.g]||p.g}${p.gw?", goal weight "+p.gw+" kg":""}.\n`:"Profile not filled yet. Ask for age, sex, height, weight, activity and goal if needed, or tell them to use tab 1.\n";
+ c+=`Daily target: ${target} kcal, protein ${m.p} g, carbs ${m.c} g, fat ${m.f} g.\n`;
+ c+=`Eaten today: ${Math.round(T.k)} kcal (P ${Math.round(T.p)} g, C ${Math.round(T.c)} g, F ${Math.round(T.f)} g). Items: ${day.items.map(x=>x.n+" "+Math.round(x.k)+"kcal").join(", ")||"nothing yet"}.`;return c}
+async function aiSend(txt){if(aiBusy)return;const q=(txt||$("aiIn").value).trim();if(!q)return;$("aiIn").value="";$("aiQ").innerHTML="";
+ aiAdd("u",q);aiHist.push({role:"user",content:q});aiBusy=true;$("aiGo").disabled=true;const bub=aiAdd("a","Thinking...");
+ try{const sample=await claude.use("sample");if(!sample)throw {code:"none"};
+  const h=aiHist.slice(-12).map(x=>({...x}));h[h.length-1].content=AI_SYS+"\n\n"+aiCtx()+"\n\nUSER MESSAGE:\n"+h[h.length-1].content;
+  const r=await sample(h,{cache:false,modelTier:"default",onText:({text})=>{bub.innerHTML=aiFmt(text);$("aiMsgs").scrollTop=1e9},
+   tools:[{name:"log_food",description:"Add a food the user ate to today's food counter. Use realistic estimates for the portion eaten.",inputSchema:{type:"object",properties:{name:{type:"string"},kcal:{type:"number"},protein_g:{type:"number"},carbs_g:{type:"number"},fat_g:{type:"number"}},required:["name","kcal"]},
+    execute:i=>{day.items.push({n:String(i.name).slice(0,60),k:+i.kcal||0,p:+i.protein_g||0,c:+i.carbs_g||0,f:+i.fat_g||0});save();return "Added to today's counter."}}]});
+  bub.innerHTML=aiFmt(r.text);aiHist.push({role:"assistant",content:r.text})
+ }catch(e){aiHist.pop();bub.innerHTML=e&&e.code=="rate_limited"?"Too many messages. Please wait a minute and try again.":e&&e.code=="not_granted"?"AI access was not allowed. Please allow it and try again.":"The AI coach is not available here. It works when this page is opened as a Claude artifact link."}
+ aiBusy=false;$("aiGo").disabled=false}
+</script>
+</body></html>
